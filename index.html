@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1e1e1e">
+<title>おでかけチェック</title>
+<style>
+/* VOICE: quiet, quick, one-thumb use at the front door
+   IDEA: the original dark note, made tappable
+   PICTURE: the list itself, big rows
+   COLOUR and TYPE: near-black, red and pink item colours kept from the note; Noto Sans JP
+   LAYOUT: one column, sticky progress bar on top */
+:root{color-scheme:dark;--bg:#1e1e1e;--card:#262626;--ink:#f2f2f2;--mute:#8a8a8a;--red:#ff5a4e;--pink:#ff4d8d;--ok:#4cc38a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:2;background:var(--bg);padding:16px max(4vw,16px) 12px;border-bottom:1px solid #333}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px;margin:auto}
+h1{font-size:22px;margin:0;font-weight:700}
+#count{color:var(--mute);font-size:15px;white-space:nowrap}
+.bar{max-width:560px;margin:10px auto 0;height:6px;background:#333;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+main{max-width:560px;margin:auto;padding:8px max(4vw,12px) 120px}
+.grp{background:var(--card);border-radius:12px;margin:12px 0;overflow:hidden}
+label{display:flex;align-items:center;gap:14px;min-height:52px;padding:6px 16px;cursor:pointer;user-select:none;border-top:1px solid #303030}
+label:first-child{border-top:0}
+input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid #777;border-radius:6px;display:grid;place-content:center;cursor:pointer}
+input:checked{background:var(--ok);border-color:var(--ok)}
+input:checked::after{content:"";width:7px;height:13px;border:solid #111;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.r span{color:var(--red)}.p span{color:var(--pink)}
+label:has(input:checked) span{color:var(--mute);text-decoration:line-through}
+.done{display:none;text-align:center;color:var(--ok);font-weight:700;margin:16px 0}
+.all .done{display:block}
+footer{position:fixed;left:0;right:0;bottom:0;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+button{display:block;width:100%;max-width:560px;margin:auto;min-height:48px;font:inherit;font-weight:700;color:var(--ink);background:#3a3a3a;border:0;border-radius:12px;cursor:pointer}
+button:active{background:#4a4a4a}
+.tabs{display:flex;gap:8px;max-width:560px;margin:12px auto 0}
+.tabs a{flex:1;text-align:center;min-height:44px;display:grid;place-content:center;border-radius:10px;background:#2e2e2e;color:var(--mute);text-decoration:none;font-weight:700}
+.tabs a[aria-current]{background:var(--ink);color:var(--bg)}
+h2{font-size:16px;color:var(--mute);margin:22px 4px 0;font-weight:700}
+h2+.grp{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body>
+<header><div class="top"><h1 id="ttl">おでかけチェック</h1><span id="count"></span></div><nav class="tabs" id="tabs"></nav><div class="bar"><i id="fill"></i></div></header>
+<main id="list"></main>
+<footer><button id="reset" type="button">ぜんぶリセット</button></footer>
+<script>{
+const L={
+ gym:{name:"ジム",sec:[[null,[
+ [["ノートPC","r"],["ノートPC電源","r"],["イヤホン","r"],["マウス","r"],["マイク","r"],["バッテリー","r"]],
+ [["財布"],["傘"]],
+ [["着替えTシャツ","p"],["着替えズボン","p"],["着替え靴下","p"],["着替えパンツ","p"],["スポーツタオル","p"],["水筒"],["エコバック"],["プロテイン50"]],
+ [["給湯OFF"]],
+ [["くろだ薬"]],
+ [["帽子"],["携帯"],["靴下"],["マスク"],["ハンカチ"],["ズボン"]],
+ [["エアコンOFF"],["AG-08OFF"],["モニタOFF"],["部屋電気OFF"]]]]]},
+ kariya:{name:"刈谷行き",sec:[
+ ["持ち物",[
+ [["仕事用PC","r"],["仕事用PC電源","r"],["仕事用イヤホン","r"],["仕事用マウス","r"],["仕事用マイク","r"],["バッテリー","r"],["プライベート用ノートPC"],["プライベート用ノートPC電源"],["プライベート用ノートPCコード"],["プライベート用マウス"],["入館証","r"]],
+ [["財布"],["交通系カード"],["傘"]],
+ [["コーヒー"],["おてふき"],["ゴミ"],["水筒"],["手帳"],["エコバック"],["ダイエットサプリ"]]]],
+ ["行動",[[["整髪"],["給湯OFF"],["くろだ薬"]]]],
+ ["身の周り",[[["携帯"],["靴下"],["マスク"],["ハンカチ"],["ズボン"],["カッター"]]]],
+ ["クローズ",[[["エアコンOFF"],["AG-08OFF"],["モニタOFF"],["部屋OFF"]]]]]}
+};
+const list=document.getElementById('list'),count=document.getElementById('count'),fill=document.getElementById('fill'),tabs=document.getElementById('tabs'),ttl=document.getElementById('ttl');
+let boxes=[];
+const upd=()=>{const n=boxes.filter(b=>b.checked).length;count.textContent=`${n} / ${boxes.length}`;fill.style.width=n/boxes.length*100+'%';document.body.classList.toggle('all',n===boxes.length)};
+const show=()=>{
+ const k=L[location.hash.slice(1)]?location.hash.slice(1):'gym',d=L[k];
+ tabs.innerHTML=Object.entries(L).map(([id,v])=>`<a href="#${id}"${id===k?' aria-current="page"':''}>${v.name}</a>`).join('');
+ ttl.textContent=d.name+'の持ち物';document.title=d.name+'の持ち物';
+ list.innerHTML=d.sec.map(([h,gs],si)=>(h?`<h2>${h}</h2>`:'')+gs.map((g,gi)=>'<div class="grp">'+g.map(([t,c],i)=>`<label class="${c||''}"><input type="checkbox" id="${k}${si}-${gi}-${i}"><span>${t}</span></label>`).join('')+'</div>').join('')).join('')+'<p class="done">ぜんぶOK！いってらっしゃい</p>';
+ boxes=[...list.querySelectorAll('input')];upd();scrollTo(0,0);
+};
+list.addEventListener('change',upd);
+document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);upd();scrollTo(0,0)});
+addEventListener('hashchange',show);
+show();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script>
+</body></html>

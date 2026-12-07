@@ -20,6 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Round
 button,input{font:inherit;color:inherit}
 .hero{background:var(--g);color:#fff;padding:10px max(5vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
 .brand{grid-column:1/-1;font-weight:800;font-size:13px;opacity:.85;display:flex;justify-content:space-between;gap:8px}
+.instb{margin-left:8px;min-height:30px;padding:2px 12px;border-radius:99px;border:0;background:var(--gold);color:#15221d;font-weight:800;font-size:13px;cursor:pointer}
 .brand small{font-weight:500;opacity:.8}
 .lbl{font-size:13px;opacity:.85}
 .total{font-weight:800;font-size:clamp(26px,7.5vw,34px);line-height:1.1;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -116,7 +117,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background
 </head>
 <body>
 <header class="hero">
-  <div class="brand">つもりびん <small id="mode">読み込み中…</small></div>
+  <div class="brand"><span>つもりびん <button type="button" id="inst" class="instb" hidden>ホーム画面に追加</button></span><small id="mode">読み込み中…</small></div>
   <div>
     <div class="lbl">貯まったお金</div>
     <div class="total" id="total">¥0</div>
@@ -347,6 +348,10 @@ $('#if').addEventListener('submit',e=>{e.preventDefault();let d;try{d=parseImpor
   if(!d||(!d.items.length&&!d.presets.length))return toast('読み取れるデータがありませんでした');
   $('#is').classList.remove('on');doOp({k:'import',items:d.items,presets:d.presets});toast(d.items.length+'件の記録'+(d.presets.length?'と'+d.presets.length+'個のボタン':'')+'を取り込みました')});
 
+/* install button (Chrome offers it only when the page is installable) */
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$('#inst').hidden=true};
+addEventListener('appinstalled',()=>{$('#inst').hidden=true;toast('ホーム画面に追加しました')});
 /* start */
 {const c=ls.get('tsumori:c:summary');if(c&&c.months){sum=c;paintHero()}paintGrid()}
 async function start(){let db=null,id=null;

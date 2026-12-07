@@ -18,25 +18,25 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
-.hero{background:var(--g);color:#fff;padding:22px max(5vw,16px) 30px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
-.brand{grid-column:1/-1;font-weight:800;font-size:15px;opacity:.85;display:flex;justify-content:space-between;gap:8px}
+.hero{background:var(--g);color:#fff;padding:10px max(5vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.brand{grid-column:1/-1;font-weight:800;font-size:13px;opacity:.85;display:flex;justify-content:space-between;gap:8px}
 .brand small{font-weight:500;opacity:.8}
-.lbl{font-size:14px;opacity:.85}
-.total{font-weight:800;font-size:clamp(40px,12vw,64px);line-height:1.05;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.sub{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:6px;opacity:.92}
+.lbl{font-size:13px;opacity:.85}
+.total{font-weight:800;font-size:clamp(26px,7.5vw,34px);line-height:1.1;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;margin-top:2px;opacity:.92}
 .sub b{color:var(--gold)}
-.jar{width:min(28vw,128px);height:auto}
+.jar{width:52px;height:auto}
 main{max-width:640px;margin:0 auto;padding:0 max(4vw,12px) 80px}
-.card{background:var(--card);border-radius:18px;padding:18px;margin-top:-16px;position:relative;box-shadow:0 6px 24px rgb(0 0 0/.08)}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-top:-16px;position:relative;box-shadow:0 6px 24px rgb(0 0 0/.08)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:transparent;padding:10px 12px;font-size:16px}
 input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.amt{font-size:26px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.amt{font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{min-height:38px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-size:14px;white-space:nowrap}
 .chip.memo{border-color:transparent;background:light-dark(#e9f3ee,#1d2f27)}
-.save{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:var(--g2);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.save{width:100%;min-height:48px;margin-top:10px;border:0;border-radius:14px;background:var(--g2);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
 .save:disabled{opacity:.5}
 .note{font-size:13px;color:var(--mut);margin:12px 4px 0}
 h2{font-size:17px;margin:28px 4px 8px}
@@ -68,15 +68,15 @@ li b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .padhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .padhead strong{font-size:16px}
 .dt{display:flex;align-items:center;gap:6px;margin:0;font-size:13px}.dt input{width:auto;min-height:40px;padding:4px 8px;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:12px}
-.pb{min-height:112px;border-radius:16px;border:0;background:light-dark(#e6f2ec,#1c3128);color:var(--ink);padding:10px 12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:4px;cursor:pointer;position:relative;touch-action:manipulation}
-.ib{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--g2)}.pb.neg .ib{color:var(--coral)}
-.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:10px}
+.pb{min-height:80px;border-radius:14px;border:0;background:light-dark(#e6f2ec,#1c3128);color:var(--ink);padding:8px;text-align:left;display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:2px 6px;cursor:pointer;position:relative;touch-action:manipulation}
+.ib{grid-row:1/3;width:28px;height:28px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--g2)}.pb.neg .ib{color:var(--coral)}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .icb{height:46px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .icb[aria-pressed=true]{background:var(--g2);border-color:var(--g2);color:#fff}
-.pb .n{font-weight:800;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
-.pb .y{font-weight:800;font-size:19px;color:var(--g2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pb .n{font-weight:800;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.pb .y{font-weight:800;font-size:15px;align-self:end;color:var(--g2);font-variant-numeric:tabular-nums;white-space:nowrap}
 :root[data-theme=dark] .pb .y{color:#7fd1ae}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pb .y{color:#7fd1ae}}
 .pb:active{transform:scale(.96)}
 .pb.pop{animation:pop .35s}@keyframes pop{40%{transform:scale(1.06);background:var(--gold)}}
@@ -85,7 +85,7 @@ li b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pb.sel{box-shadow:inset 0 0 0 2.5px var(--g2)}
 .padfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pempty{grid-column:1/-1;color:var(--mut);font-size:14px;padding:8px 0}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.seg label{margin:0}.seg input{position:absolute;opacity:0;width:1px;height:1px}.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1.5px solid var(--line);font-weight:800;color:var(--ink);cursor:pointer}.seg input:checked+span{background:var(--g2);border-color:var(--g2);color:#fff}.seg label:last-child input:checked+span{background:var(--coral);border-color:var(--coral)}.seg input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.seg label{margin:0}.seg input{position:absolute;opacity:0;width:1px;height:1px}.seg span{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:12px;border:1.5px solid var(--line);font-weight:800;color:var(--ink);cursor:pointer}.seg input:checked+span{background:var(--g2);border-color:var(--g2);color:#fff}.seg label:last-child input:checked+span{background:var(--coral);border-color:var(--coral)}.seg input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
 .pb.neg{background:light-dark(#fbe9e5,#3a221d)}.pb.neg .y{color:var(--coral)!important}li b.neg{color:var(--coral)}
 main{padding-bottom:110px}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -141,7 +141,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background
       <div><label for="a">金額（円）</label><input class="amt" id="a" inputmode="numeric" pattern="[0-9,]*" placeholder="0" required></div>
     </div>
     <button class="save" id="sv">記録する</button>
-    <div class="padhead" id="pad" style="margin-top:22px"><strong>登録ボタン</strong><span class="hint">押すと上の欄に入ります</span></div>
+    <div class="padhead" id="pad" style="margin-top:16px"><strong>登録ボタン</strong><span class="hint">押すと上の欄に入ります</span></div>
     <div class="grid" id="grid"></div>
     <div class="padfoot"><button type="button" class="chip" id="addp">＋ ボタンを追加</button><button type="button" class="chip" id="editp" aria-pressed="false">ボタンを編集</button></div>
   </form>
@@ -355,7 +355,7 @@ async function start(){let db=null,id=null;
   try{if(window.claude&&window.claude.use){db=await window.claude.use('db');const u=await window.claude.use('user');id=u?await u.id():null}}catch(e){db=null}
   clearTimeout(slow);
   if(db&&id){store=cloud(db,id);JK='tsumori:ops:'+id;modeTxt='クラウドに保存';$('#where').textContent='押した瞬間にまずスマホへ保存し、続けてあなたのClaudeアカウントに送ります。アプリを閉じても消えず、ほかの人には見えません。'}
-  else{store=local;JK='tsumori:ops:local';modeTxt='このスマホに保存';$('#where').textContent=window.claude?'サインインしていないため、記録はこのブラウザの中だけに保存されます。':'記録はこのスマホの中に保存されます。機種変更の前には、カレンダーの画面の「バックアップと引っ越し」から書き出しておいてください。';$('#exf').hidden=false;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+  else{store=local;JK='tsumori:ops:local';modeTxt='このスマホに保存';$('#where').textContent=window.claude?'サインインしていないため、記録はこのブラウザの中だけに保存されます。':'記録はこのスマホの中に保存されます。機種変更の前には、カレンダーの画面の「バックアップと引っ越し」から書き出しておいてください。';$('#exf').hidden=!!window.claude;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
   status();
   try{if(store.flush)await store.flush();const s=await store.get('summary');sum=s&&s.months?s:{v:1,months:{},presets:[]};if(!sum.presets)sum.presets=[]}catch(e){err(e)}
   paintHero();paintGrid();cache.clear();ready();replay();if(location.hash==='#calendar')show('calendar')}

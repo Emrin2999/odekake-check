@@ -63,17 +63,20 @@ const L={
  ["クローズ",[[["エアコンOFF"],["AG-08OFF"],["モニタOFF"],["部屋OFF"]]]]]}
 };
 const list=document.getElementById('list'),count=document.getElementById('count'),fill=document.getElementById('fill'),tabs=document.getElementById('tabs'),ttl=document.getElementById('ttl');
-let boxes=[];
+let boxes=[],cur='gym';
+const SK='odekake-check-v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return {}}};
+const save=()=>{const s=load();s[cur]=boxes.filter(b=>b.checked).map(b=>b.dataset.k);try{localStorage.setItem(SK,JSON.stringify(s))}catch(e){}};
 const upd=()=>{const n=boxes.filter(b=>b.checked).length;count.textContent=`${n} / ${boxes.length}`;fill.style.width=n/boxes.length*100+'%';document.body.classList.toggle('all',n===boxes.length)};
 const show=()=>{
- const k=L[location.hash.slice(1)]?location.hash.slice(1):'gym',d=L[k];
+ const k=L[location.hash.slice(1)]?location.hash.slice(1):'gym',d=L[k];cur=k;
  tabs.innerHTML=Object.entries(L).map(([id,v])=>`<a href="#${id}"${id===k?' aria-current="page"':''}>${v.name}</a>`).join('');
  ttl.textContent=d.name+'の持ち物';document.title=d.name+'の持ち物';
- list.innerHTML=d.sec.map(([h,gs],si)=>(h?`<h2>${h}</h2>`:'')+gs.map((g,gi)=>'<div class="grp">'+g.map(([t,c],i)=>`<label class="${c||''}"><input type="checkbox" id="${k}${si}-${gi}-${i}"><span>${t}</span></label>`).join('')+'</div>').join('')).join('')+'<p class="done">ぜんぶOK！いってらっしゃい</p>';
- boxes=[...list.querySelectorAll('input')];upd();scrollTo(0,0);
+ list.innerHTML=d.sec.map(([h,gs],si)=>(h?`<h2>${h}</h2>`:'')+gs.map((g,gi)=>'<div class="grp">'+g.map(([t,c],i)=>`<label class="${c||''}"><input type="checkbox" id="${k}${si}-${gi}-${i}" data-k="${h||''}/${t}"><span>${t}</span></label>`).join('')+'</div>').join('')).join('')+'<p class="done">ぜんぶOK！いってらっしゃい</p>';
+ boxes=[...list.querySelectorAll('input')];const on=new Set(load()[k]||[]);boxes.forEach(b=>b.checked=on.has(b.dataset.k));upd();scrollTo(0,0);
 };
-list.addEventListener('change',upd);
-document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);upd();scrollTo(0,0)});
+list.addEventListener('change',()=>{upd();save()});
+document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);upd();save();scrollTo(0,0)});
 addEventListener('hashchange',show);
 show();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

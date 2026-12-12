@@ -111,7 +111,11 @@ main{padding-bottom:110px}
 textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background:transparent;padding:10px 12px;font:14px/1.4 ui-monospace,monospace;color:var(--ink);margin-top:8px}
 .manual{margin-top:12px}.manual summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:44px;display:flex;align-items:center;padding:0 4px}
 .manual .card{margin-top:0}
-@media(prefers-reduced-motion:reduce){.toast,.bar{transition:none}.pb.pop{animation:none}}
+.mic{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 10px;border-radius:99px;border:1.5px solid var(--g2);background:transparent;color:var(--g2);font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation}.mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme=dark] .mic{color:#7fd1ae;border-color:#7fd1ae}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mic{color:#7fd1ae;border-color:#7fd1ae}}
+.mic.on{background:var(--coral)!important;border-color:var(--coral)!important;color:#fff!important;animation:mic 1.2s infinite}@keyframes mic{50%{box-shadow:0 0 0 8px rgb(232 102 79/.25)}}
+.save.ask{box-shadow:0 0 0 3px var(--gold)}
+@media(prefers-reduced-motion:reduce){.toast,.bar{transition:none}.pb.pop{animation:none}.mic.on{animation:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0e4d3c">
 </head>
@@ -135,7 +139,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background
 </header>
 <main id="v-record">
   <form class="card" id="f" autocomplete="off">
-    <div class="padhead"><strong>記録する</strong><label class="dt" for="d">日付 <input id="d" type="date" required></label></div>
+    <div class="padhead"><strong>記録する</strong><button type="button" class="mic" id="mic" hidden aria-label="音声で入力"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>音声</button><label class="dt" for="d">日付 <input id="d" type="date" required></label></div>
     <div class="seg" role="radiogroup"><label><input type="radio" name="fs" value="1" checked><span>＋ 貯金</span></label><label><input type="radio" name="fs" value="-1"><span>− 引き出し</span></label></div>
     <div class="row">
       <div><label for="m">タイトル</label><input id="m" maxlength="60" placeholder="例：コンビニのコーヒー"></div>
@@ -290,7 +294,40 @@ $('#d').value=today();
 $('#a').addEventListener('input',e=>{const n=num(e.target.value);e.target.value=n?n.toLocaleString('ja-JP'):''});
 $('#f').addEventListener('submit',e=>{e.preventDefault();if(!store)return toast('まだ準備中です');const a=num($('#a').value)*getSign('fs');if(!a){toast('金額を入れてください');$('#a').focus();return}
   const x={id:uid(),a,m:$('#m').value.trim(),d:$('#d').value||today(),t:Date.now()};doOp({k:'add',x});
-  toast((x.m?x.m+' ':'')+sgn(a)+(a<0?' 引き出しました':' 貯金しました'),()=>doOp({k:'del',x}));$('#a').value='';$('#m').value='';setSign('fs',1);for(const o of document.querySelectorAll('.pb.sel'))o.classList.remove('sel')});
+  toast((x.m?x.m+' ':'')+sgn(a)+(a<0?' 引き出しました':' 貯金しました'),()=>doOp({k:'del',x}));$('#a').value='';$('#m').value='';setSign('fs',1);clearAsk();for(const o of document.querySelectorAll('.pb.sel'))o.classList.remove('sel')});
+
+/* voice input: 「コーヒー我慢500円」→＋、「本1200円使った」→−. Fills the boxes; 記録する saves as usual. */
+const jaNum=s=>{const K='〇一二三四五六七八九',U={十:10,百:100,千:1000},B={万:1e4,億:1e8};let tot=0,sec=0,cur=null;
+  for(const t of s.match(/\d+(?:\.\d+)?|./g)||[]){if(/\d/.test(t))cur=cur===null?parseFloat(t):parseFloat(String(cur)+t);
+    else if(t==='零')cur=(cur||0)*10;else if(K.includes(t))cur=(cur||0)*10+K.indexOf(t);else if(U[t]){sec+=(cur===null?1:cur)*U[t];cur=null}else if(B[t]){tot+=((sec+(cur||0))||1)*B[t];sec=0;cur=null}}
+  return Math.round(tot+sec+(cur||0))};
+const MINUS=/使った|使って|使い|つかった|買った|買って|かった|払った|払って|支払|はらった|出金|引き出し|ひきだし|出費|かかった|マイナス/,PLUS=/我慢|がまん|やめた|やめて|貯金|入金|節約|プラス|つもり/;
+function parseVoice(raw,presets){let s=String(raw).replace(/[０-９．，]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s+/g,'');
+  let a=0,m=s.match(/[0-9.,〇零一二三四五六七八九十百千万億]+(?=円|えん)/)||s.match(/\d[\d,.]*(?:[万千百]\d*)*/);
+  if(m){a=jaNum(m[0].replace(/,/g,''));s=s.slice(0,m.index)+s.slice(m.index+m[0].length).replace(/^(円|えん)/,'')}
+  const sign=PLUS.test(s)?1:MINUS.test(s)?-1:1;
+  let t=s.replace(/(を|で)?(使った|使って|使いました|使いました|つかった|買った|買って|買いました|払った|払って|払いました|支払った|はらった|かかった|出金|入金|引き出し|ひきだし|した|です|でした)$/,'');
+  for(let i=0;i<4;i++)t=t.replace(/^(を|で|に|は|が|の|と)+|(を|で|に|は|が|の|と|、|。)+$/g,'').replace(/(使った|使って|買った|買って|払った|払って|かかった|出金|入金)$/,'');
+  t=t.replace(/[。、！？!?]/g,'').slice(0,60);
+  let p=null;if(presets&&presets.length&&t){p=presets.find(x=>x.n===t)||presets.find(x=>x.n.includes(t)||t.includes(x.n))||null}
+  if(!a&&p)return{t:p.n,a:Math.abs(p.a),sign:MINUS.test(s)&&!PLUS.test(s)?-1:p.a<0?-1:1,from:p};
+  return{t,a,sign}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const clearAsk=()=>$('#sv').classList.remove('ask');
+if(SR){$('#mic').hidden=false;
+  $('#mic').onclick=()=>{if(rec){rec.stop();return}
+    rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.maxAlternatives=1;let got='';
+    $('#mic').classList.add('on');toast('聞いています…「コーヒー我慢500円」のように話してください');
+    rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;got=t;$('#tm').textContent='「'+t+'」';
+      if(e.results[e.results.length-1].isFinal)rec.stop()};
+    rec.onerror=e=>{got='';toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'マイクの使用を許可してください':e.error==='network'?'音声入力には通信が必要です':e.error==='no-speech'?'聞き取れませんでした。もう一度どうぞ':'音声入力できませんでした')};
+    rec.onend=()=>{rec=null;$('#mic').classList.remove('on');if(!got)return;
+      const v=parseVoice(got,sum.presets);$('#m').value=v.t;$('#a').value=v.a?v.a.toLocaleString('ja-JP'):'';setSign('fs',v.sign);
+      for(const o of document.querySelectorAll('.pb.sel'))o.classList.remove('sel');
+      if(!v.a){toast('「'+got+'」金額が聞き取れませんでした');$('#a').focus();return}
+      $('#sv').classList.add('ask');toast((v.t?v.t+' ':'')+sgn(v.a*v.sign)+'　よければ「記録する」を押してください')};
+    try{rec.start()}catch(e){rec=null;$('#mic').classList.remove('on');toast('音声入力できませんでした')}};
+}
 
 /* edit sheet */
 let editing=null;

@@ -111,10 +111,16 @@ main{padding-bottom:110px}
 textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background:transparent;padding:10px 12px;font:14px/1.4 ui-monospace,monospace;color:var(--ink);margin-top:8px}
 .manual{margin-top:12px}.manual summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:44px;display:flex;align-items:center;padding:0 4px}
 .manual .card{margin-top:0}
-.mic{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 10px;border-radius:99px;border:1.5px solid var(--g2);background:transparent;color:var(--g2);font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation}.mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mode{display:inline-flex;border:1.5px solid var(--line);border-radius:99px;padding:2px;gap:2px}.mode button{min-height:34px;padding:0 12px;border:0;border-radius:99px;background:transparent;color:var(--mut);font-weight:800;font-size:13px;cursor:pointer}.mode button[aria-pressed=true]{background:var(--g2);color:#fff}
+.mic{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;min-height:56px;margin-top:10px;padding:0 14px;border-radius:14px;font-size:16px;border:1.5px solid var(--g2);background:transparent;color:var(--g2);font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation}.mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :root[data-theme=dark] .mic{color:#7fd1ae;border-color:#7fd1ae}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mic{color:#7fd1ae;border-color:#7fd1ae}}
 .mic.on{background:var(--coral)!important;border-color:var(--coral)!important;color:#fff!important;animation:mic 1.2s infinite}@keyframes mic{50%{box-shadow:0 0 0 8px rgb(232 102 79/.25)}}
-.save.ask{box-shadow:0 0 0 3px var(--gold)}
+.save.ask{box-shadow:0 0 0 3px var(--gold)}.mic[hidden],.mode[hidden]{display:none}
+.pb .n small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.kl{margin:10px 0 0}.kl label{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:48px;margin:0;padding:4px 2px;border-bottom:1px solid var(--line);font-size:16px;color:var(--ink)}.kl input{width:22px;min-height:22px;height:22px;accent-color:var(--g2)}.kl b{font-variant-numeric:tabular-nums;color:var(--g2)}
+.ksum{display:flex;justify-content:space-between;font-weight:800;padding:10px 2px 0}
+.kr{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 44px;gap:6px;margin-top:6px}.kr input{min-height:44px}.kr .amt{font-size:17px}.kr button{border:0;background:transparent;color:var(--coral);font-size:22px;cursor:pointer}
+#ks .card,#ke .card{max-height:92vh;overflow:auto}
 @media(prefers-reduced-motion:reduce){.toast,.bar{transition:none}.pb.pop{animation:none}.mic.on{animation:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0e4d3c">
@@ -139,13 +145,17 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background
 </header>
 <main id="v-record">
   <form class="card" id="f" autocomplete="off">
-    <div class="padhead"><strong>記録する</strong><button type="button" class="mic" id="mic" hidden aria-label="音声で入力"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>音声</button><label class="dt" for="d">日付 <input id="d" type="date" required></label></div>
+    <div class="padhead"><strong>記録する</strong><span class="mode" id="imode" role="radiogroup" aria-label="入力のしかた" hidden><button type="button" data-v="tap" aria-pressed="true">手入力</button><button type="button" data-v="voice" aria-pressed="false">音声</button></span><label class="dt" for="d">日付 <input id="d" type="date" required></label></div>
+    <button type="button" class="mic" id="mic" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="micl">押して話す</span></button>
     <div class="seg" role="radiogroup"><label><input type="radio" name="fs" value="1" checked><span>＋ 貯金</span></label><label><input type="radio" name="fs" value="-1"><span>− 引き出し</span></label></div>
     <div class="row">
       <div><label for="m">タイトル</label><input id="m" maxlength="60" placeholder="例：コンビニのコーヒー"></div>
       <div><label for="a">金額（円）</label><input class="amt" id="a" inputmode="numeric" pattern="[0-9,]*" placeholder="0" required></div>
     </div>
     <button class="save" id="sv">記録する</button>
+    <div class="padhead" style="margin-top:16px"><strong>パック</strong><span class="hint">押すと項目ごとにまとめて記録</span></div>
+    <div class="grid" id="packs"></div>
+    <div class="padfoot"><button type="button" class="chip" id="addk">＋ パックを追加</button><button type="button" class="chip" id="editk" aria-pressed="false">パックを編集</button></div>
     <div class="padhead" id="pad" style="margin-top:16px"><strong>登録ボタン</strong><span class="hint">押すと上の欄に入ります</span></div>
     <div class="grid" id="grid"></div>
     <div class="padfoot"><button type="button" class="chip" id="addp">＋ ボタンを追加</button><button type="button" class="chip" id="editp" aria-pressed="false">ボタンを編集</button></div>
@@ -193,6 +203,23 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background
   <div class="btns" id="pbtns"><button type="button" class="del" id="pdel">削除</button><button type="button" id="pup">前へ移動</button></div>
   <button class="save" id="psave">保存</button>
   <button type="button" class="more" id="pcancel">閉じる</button>
+</form></div>
+<div class="sheet" id="ks"><form class="card" id="kf">
+  <h3 id="kt"></h3><p class="hint" id="kd"></p>
+  <div class="kl" id="kl"></div>
+  <div class="ksum"><span>合計</span><span id="ksum"></span></div>
+  <button class="save" id="ksave">記録する</button>
+  <button type="button" class="more" id="kcancel">閉じる</button>
+</form></div>
+<div class="sheet" id="ke"><form class="card" id="kef" autocomplete="off">
+  <h3 id="ket">パックを追加</h3>
+  <label>アイコン</label><div class="icons" id="kic"></div>
+  <label for="kn">パック名</label><input id="kn" maxlength="30" placeholder="例：テレワークの日" required>
+  <label>中身（項目名と金額）</label><div id="krows"></div>
+  <button type="button" class="chip" id="kadd" style="margin-top:8px">＋ 項目を追加</button>
+  <div class="btns" id="kbtns"><button type="button" class="del" id="kdel">削除</button><button type="button" id="kup">前へ移動</button></div>
+  <button class="save" id="kesave">保存</button>
+  <button type="button" class="more" id="kecancel">閉じる</button>
 </form></div>
 <div class="bar" id="bar" aria-hidden="true"><span>貯まったお金</span><b id="btotal">¥0</b></div>
 <div class="toast" id="t"><span id="tm"></span><button id="tu" hidden>取り消す</button></div>
@@ -256,14 +283,17 @@ async function apply(op){
     const n=await getMonth(nm);await writeMonth(nm,[...n.filter(y=>y.id!==op.x.id),op.x])}
   else if(op.k==='import'){const g={};for(const x of op.items)(g[x.d.slice(0,7)]=g[x.d.slice(0,7)]||[]).push(x);
     for(const m of Object.keys(g)){const it=await getMonth(m);const ids=new Set(it.map(y=>y.id));const add=g[m].filter(y=>!ids.has(y.id));if(add.length)await writeMonth(m,[...it,...add])}
+    if(op.packs&&op.packs.length){const have=new Set((sum.packs||[]).map(k=>k.n));sum.packs=[...(sum.packs||[]),...op.packs.filter(k=>!have.has(k.n))];paintPacks();await store.set('summary',sum)}
     if(op.presets&&op.presets.length){const have=new Set((sum.presets||[]).map(p=>p.n+'|'+p.a));sum.presets=[...(sum.presets||[]),...op.presets.filter(p=>!have.has(p.n+'|'+p.a))];paintGrid();await store.set('summary',sum)}}
-  else if(op.k==='presets'){sum.presets=op.p;paintGrid();await store.set('summary',sum)}}
+  else if(op.k==='presets'){sum.presets=op.p;paintGrid();await store.set('summary',sum)}
+  else if(op.k==='packs'){sum.packs=op.p;paintPacks();await store.set('summary',sum)}
+  else if(op.k==='dels'){const g={};for(const x of op.xs)(g[x.d.slice(0,7)]=g[x.d.slice(0,7)]||new Set()).add(x.id);for(const m of Object.keys(g))await writeMonth(m,(await getMonth(m)).filter(y=>!g[m].has(y.id)))}}
 function doOp(op){op.o=uid();const j=ls.get(JK)||[];j.push(op);ls.set(JK,j);status();
   return run(async()=>{await apply(op);ls.set(JK,(ls.get(JK)||[]).filter(x=>x.o!==op.o));failed=false;status()})}
 function replay(){run(async()=>{if(store.flush)await store.flush();for(const op of ls.get(JK)||[]){await apply(op);ls.set(JK,(ls.get(JK)||[]).filter(x=>x.o!==op.o))}failed=false;status()})}
 
 /* preset buttons */
-const ICONS={"pig": "<path d=\"M4.5 12.5a7 5.5 0 0 1 12.8-3H19v4.2h-1.3a7 5.5 0 0 1-2 2.6V19h-2.4v-1.5a8.5 8.5 0 0 1-4.2 0V19H6.7v-2.7a5.4 5.4 0 0 1-2.2-3.8zM4.5 12.5H3M9 7.4 8.2 4.6l2.7 1.7M10.3 9.6h3\"/><circle cx=\"15.6\" cy=\"11.2\" r=\".7\" fill=\"currentColor\"/>", "coffee": "<path d=\"M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3\"/>", "bottle": "<path d=\"M10 3h4v3l1.5 2.5V20a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V8.5L10 6zM8.5 12h7M8.5 16h7\"/>", "candy": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M8.5 10 4 7.5v9L8.5 14M15.5 10 20 7.5v9L15.5 14M10.5 9.5l3 5\"/>", "bowl": "<path d=\"M3.5 11h17a8.5 8.5 0 0 1-17 0zM9 19.5h6M8.5 8c0-1.5 1-1.5 1-3.5M12 8c0-1.5 1-1.5 1-3.5M15.5 8c0-1.5 1-1.5 1-3.5\"/>", "car": "<path d=\"M3.5 16.5v-3.5l2.2-5h12.6l2.2 5v3.5zM3.5 16.5V19h3v-2.5M17.5 16.5V19h3v-2.5M3.5 13h17\"/><circle cx=\"7.5\" cy=\"14.8\" r=\".8\" fill=\"currentColor\"/><circle cx=\"16.5\" cy=\"14.8\" r=\".8\" fill=\"currentColor\"/>", "bag": "<path d=\"M5 8h14l-1 12.5H6zM9 10V6.5a3 3 0 0 1 6 0V10\"/>", "beer": "<path d=\"M6 8h9v11a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 6 19zM15 10.5h2a2 2 0 0 1 2 2v2.5a2 2 0 0 1-2 2h-2M6 8a2.5 2.5 0 0 1 3-3 3 3 0 0 1 5 1 2 2 0 0 1 1 2M9 11v6M12 11v6\"/>", "game": "<path d=\"M7 8h10a4 4 0 0 1 4 4l-.5 4a2.5 2.5 0 0 1-4.3 1.3L14.5 15h-5l-1.7 2.3A2.5 2.5 0 0 1 3.5 16L3 12a4 4 0 0 1 4-4zM7.5 10.3v3.4M5.8 12h3.4\"/><circle cx=\"15.5\" cy=\"10.8\" r=\".8\" fill=\"currentColor\"/><circle cx=\"17.3\" cy=\"13.2\" r=\".8\" fill=\"currentColor\"/>", "gift": "<path d=\"M4 9h16v3.2H4zM5.5 12.2V20h13v-7.8M12 9v11M12 9C11 6 7 5 7 7.3S10 9 12 9c2 0 5-.4 5-1.7S13 6 12 9\"/>", "book": "<path d=\"M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V20\"/>", "coin": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M9 8l3 4.2L15 8M12 12.2V17M9.5 13h5M9.5 15.2h5\"/>"};
+const ICONS={"pig": "<path d=\"M4.5 12.5a7 5.5 0 0 1 12.8-3H19v4.2h-1.3a7 5.5 0 0 1-2 2.6V19h-2.4v-1.5a8.5 8.5 0 0 1-4.2 0V19H6.7v-2.7a5.4 5.4 0 0 1-2.2-3.8zM4.5 12.5H3M9 7.4 8.2 4.6l2.7 1.7M10.3 9.6h3\"/><circle cx=\"15.6\" cy=\"11.2\" r=\".7\" fill=\"currentColor\"/>", "coffee": "<path d=\"M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3\"/>", "bottle": "<path d=\"M10 3h4v3l1.5 2.5V20a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V8.5L10 6zM8.5 12h7M8.5 16h7\"/>", "candy": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M8.5 10 4 7.5v9L8.5 14M15.5 10 20 7.5v9L15.5 14M10.5 9.5l3 5\"/>", "bowl": "<path d=\"M3.5 11h17a8.5 8.5 0 0 1-17 0zM9 19.5h6M8.5 8c0-1.5 1-1.5 1-3.5M12 8c0-1.5 1-1.5 1-3.5M15.5 8c0-1.5 1-1.5 1-3.5\"/>", "car": "<path d=\"M3.5 16.5v-3.5l2.2-5h12.6l2.2 5v3.5zM3.5 16.5V19h3v-2.5M17.5 16.5V19h3v-2.5M3.5 13h17\"/><circle cx=\"7.5\" cy=\"14.8\" r=\".8\" fill=\"currentColor\"/><circle cx=\"16.5\" cy=\"14.8\" r=\".8\" fill=\"currentColor\"/>", "bag": "<path d=\"M5 8h14l-1 12.5H6zM9 10V6.5a3 3 0 0 1 6 0V10\"/>", "beer": "<path d=\"M6 8h9v11a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 6 19zM15 10.5h2a2 2 0 0 1 2 2v2.5a2 2 0 0 1-2 2h-2M6 8a2.5 2.5 0 0 1 3-3 3 3 0 0 1 5 1 2 2 0 0 1 1 2M9 11v6M12 11v6\"/>", "game": "<path d=\"M7 8h10a4 4 0 0 1 4 4l-.5 4a2.5 2.5 0 0 1-4.3 1.3L14.5 15h-5l-1.7 2.3A2.5 2.5 0 0 1 3.5 16L3 12a4 4 0 0 1 4-4zM7.5 10.3v3.4M5.8 12h3.4\"/><circle cx=\"15.5\" cy=\"10.8\" r=\".8\" fill=\"currentColor\"/><circle cx=\"17.3\" cy=\"13.2\" r=\".8\" fill=\"currentColor\"/>", "gift": "<path d=\"M4 9h16v3.2H4zM5.5 12.2V20h13v-7.8M12 9v11M12 9C11 6 7 5 7 7.3S10 9 12 9c2 0 5-.4 5-1.7S13 6 12 9\"/>", "book": "<path d=\"M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V20\"/>", "home": "<path d=\"M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5\"/>", "train": "<path d=\"M7 4h10a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2zM5 11h14M8 21l1.5-3M16 21l-1.5-3\"/><circle cx=\"8.5\" cy=\"14.5\" r=\".8\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"14.5\" r=\".8\" fill=\"currentColor\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4\"/>", "coin": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M9 8l3 4.2L15 8M12 12.2V17M9.5 13h5M9.5 15.2h5\"/>"};
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]||ICONS.pig}</svg>`;
 const SAMPLES=[['コンビニのコーヒー',150,'coffee'],['ペットボトル飲料',160,'bottle'],['お菓子',200,'candy'],['ランチを外食',1000,'bowl'],['タクシー',1500,'car'],['衝動買い',3000,'bag']];
 function paintGrid(){const p=sum.presets||[];$('#grid').innerHTML=p.length?p.map((x,i)=>`<button type="button" class="pb${x.a<0?' neg':''}" data-i="${i}"><span class="ib">${icon(x.ic)}</span><span class="n">${esc(x.n)}</span><span class="y">${esc(sgn(x.a))}</span></button>`).join(''):'<div class="pempty">よく我慢するものをボタンとして登録しておくと、押すだけで上の欄に入ります。我慢した分は＋、使った分は−で登録できます。<div class="chips"><button type="button" class="chip" id="sample">例のボタンを入れる</button></div></div>'}
@@ -288,6 +318,46 @@ $('#pf').addEventListener('submit',e=>{e.preventDefault();const n=$('#pn').value
   sum.presets=sum.presets||[];const ic=$('#pic').dataset.v||'pig';if(pi==null)sum.presets.push({id:uid(),n,a,ic});else sum.presets[pi]={...sum.presets[pi],n,a,ic};closeP();savePresets();toast('ボタンを保存しました')});
 $('#pdel').onclick=()=>{const i=pi;if(i==null)return;const old=sum.presets[i];sum.presets.splice(i,1);closeP();savePresets();toast('「'+old.n+'」ボタンを削除しました',()=>{sum.presets.splice(Math.min(i,sum.presets.length),0,old);savePresets()})};
 $('#pup').onclick=()=>{const i=pi;if(!i)return;const p=sum.presets;[p[i-1],p[i]]=[p[i],p[i-1]];savePresets();pi=i-1;$('#pup').disabled=!pi};
+
+/* packs: one tap → several itemized ＋ entries */
+const PACKS=[['テレワークの日','home',[['昼食（自宅）',800],['飲み物',150],['カフェ',500],['たばこ',600]]],['出勤の日','train',[['お弁当持参',700],['水筒持参',150],['コンビニに寄らない',300]]],['休日','sun',[['外食しない',1000],['カフェ',500],['飲み物',150],['衝動買いしない',1000]]]];
+const packTotal=k=>k.items.reduce((s,x)=>s+x.a,0);
+function paintPacks(){const k=sum.packs||[];$('#packs').innerHTML=k.length?k.map((x,i)=>`<button type="button" class="pb" data-i="${i}"><span class="ib">${icon(x.ic)}</span><span class="n">${esc(x.n)}<small>${x.items.length}項目</small></span><span class="y">${esc(sgn(packTotal(x)))}</span></button>`).join(''):'<div class="pempty">テレワークの日・出勤の日・休日など、いつもの節約をまとめておけます。<div class="chips"><button type="button" class="chip" id="ksample">例のパックを入れる</button></div></div>'}
+const savePacks=()=>{paintPacks();doOp({k:'packs',p:clone(sum.packs||[])})};
+let ki=null;
+function openPack(i){const k=sum.packs[i];if(!k)return;ki=i;$('#kt').textContent=k.n;$('#kd').textContent=fmtDay($('#d').value||today())+' に記録します。今日はなかった項目は外してください。';
+  $('#kl').innerHTML=k.items.map((x,j)=>`<label><input type="checkbox" checked data-j="${j}"><span>${esc(x.n)}</span><b>${esc(sgn(x.a))}</b></label>`).join('');kSum();$('#ks').classList.add('on')}
+function kChecked(){const k=sum.packs[ki];return k?[...document.querySelectorAll('#kl input:checked')].map(c=>k.items[+c.dataset.j]).filter(Boolean):[]}
+function kSum(){const xs=kChecked();$('#ksum').textContent=sgn(xs.reduce((s,x)=>s+x.a,0));$('#ksave').textContent=xs.length+'件を記録する';$('#ksave').disabled=!xs.length}
+$('#kl').addEventListener('change',kSum);
+const closeK=()=>{$('#ks').classList.remove('on');ki=null};
+$('#kcancel').onclick=closeK;$('#ks').addEventListener('click',e=>{if(e.target.id==='ks')closeK()});
+$('#kf').addEventListener('submit',e=>{e.preventDefault();if(!store)return toast('まだ準備中です');const k=sum.packs[ki],xs=kChecked();if(!k||!xs.length)return;
+  const d=$('#d').value||today(),t=Date.now();const items=xs.map((x,j)=>({id:uid(),a:x.a,m:x.n,d,t:t+j}));closeK();
+  doOp({k:'import',items});toast(k.n+' '+items.length+'件 '+sgn(items.reduce((s,x)=>s+x.a,0))+' 貯金しました',()=>doOp({k:'dels',xs:items}))});
+$('#packs').addEventListener('click',e=>{if(e.target.id==='ksample'){sum.packs=PACKS.map(([n,ic,it])=>({id:uid(),n,ic,items:it.map(([n,a])=>({n,a}))}));savePacks();toast('例のパックを入れました。「パックを編集」で中身を変えられます');return}
+  const b=e.target.closest('.pb');if(!b)return;const i=+b.dataset.i;if($('#packs').classList.contains('editing'))return editPack(i);openPack(i)});
+$('#editk').onclick=()=>{const on=$('#packs').classList.toggle('editing');$('#editk').textContent=on?'編集を終える':'パックを編集';$('#editk').setAttribute('aria-pressed',on)};
+/* pack editor */
+let ke=null;
+$('#kic').innerHTML=Object.keys(ICONS).map(k=>`<button type="button" class="icb" data-k="${k}" aria-label="${k}">${icon(k)}</button>`).join('');
+function kIcon(k){$('#kic').dataset.v=k;for(const b of $('#kic').querySelectorAll('.icb'))b.setAttribute('aria-pressed',b.dataset.k===k)}
+$('#kic').addEventListener('click',e=>{const b=e.target.closest('.icb');if(b)kIcon(b.dataset.k)});
+const kRow=(n,a)=>`<div class="kr"><input class="kn" maxlength="30" placeholder="項目名" value="${esc(n)}"><input class="amt ka" inputmode="numeric" placeholder="0" value="${a?a.toLocaleString('ja-JP'):''}"><button type="button" aria-label="この項目を消す">×</button></div>`;
+function editPack(i){ke=i;const k=i==null?{n:'',ic:'pig',items:[{n:'',a:0},{n:'',a:0}]}:sum.packs[i];$('#ket').textContent=i==null?'パックを追加':'パックを編集';kIcon(k.ic||'pig');$('#kn').value=k.n;
+  $('#krows').innerHTML=k.items.map(x=>kRow(x.n,x.a)).join('');$('#kbtns').hidden=i==null;$('#kup').disabled=!i;$('#ke').classList.add('on')}
+const closeKE=()=>{$('#ke').classList.remove('on');ke=null};
+$('#addk').onclick=()=>editPack(null);
+$('#kecancel').onclick=closeKE;$('#ke').addEventListener('click',e=>{if(e.target.id==='ke')closeKE()});
+$('#kadd').onclick=()=>{$('#krows').insertAdjacentHTML('beforeend',kRow('',0));$('#krows').lastElementChild.querySelector('.kn').focus()};
+$('#krows').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')e.target.closest('.kr').remove()});
+$('#krows').addEventListener('input',e=>{if(e.target.classList.contains('ka')){const n=num(e.target.value);e.target.value=n?n.toLocaleString('ja-JP'):''}});
+$('#kef').addEventListener('submit',e=>{e.preventDefault();const n=$('#kn').value.trim();if(!n)return toast('パック名を入れてください');
+  const items=[...document.querySelectorAll('#krows .kr')].map(r=>({n:r.querySelector('.kn').value.trim(),a:num(r.querySelector('.ka').value)})).filter(x=>x.n&&x.a>0);
+  if(!items.length)return toast('項目名と金額を1つ以上入れてください');sum.packs=sum.packs||[];const ic=$('#kic').dataset.v||'pig';
+  if(ke==null)sum.packs.push({id:uid(),n,ic,items});else sum.packs[ke]={...sum.packs[ke],n,ic,items};closeKE();savePacks();toast('パックを保存しました')});
+$('#kdel').onclick=()=>{const i=ke;if(i==null)return;const old=sum.packs[i];sum.packs.splice(i,1);closeKE();savePacks();toast('「'+old.n+'」パックを削除しました',()=>{sum.packs.splice(Math.min(i,sum.packs.length),0,old);savePacks()})};
+$('#kup').onclick=()=>{const i=ke;if(!i)return;const p=sum.packs;[p[i-1],p[i]]=[p[i],p[i-1]];savePacks();ke=i-1;$('#kup').disabled=!ke};
 
 /* manual entry */
 $('#d').value=today();
@@ -314,19 +384,21 @@ function parseVoice(raw,presets){let s=String(raw).replace(/[０-９．，]/g,c=
   return{t,a,sign}}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 const clearAsk=()=>$('#sv').classList.remove('ask');
-if(SR){$('#mic').hidden=false;
+const setMode=v=>{if(!SR)v='tap';$('#mic').hidden=v!=='voice';for(const b of $('#imode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===v);try{localStorage.setItem('tsumori:inputmode',v)}catch(e){}if(v!=='voice'&&rec)rec.abort()};
+if(SR){$('#imode').hidden=false;$('#imode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)});let im='tap';try{im=localStorage.getItem('tsumori:inputmode')||'tap'}catch(e){}setMode(im);
   $('#mic').onclick=()=>{if(rec){rec.stop();return}
     rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.maxAlternatives=1;let got='';
-    $('#mic').classList.add('on');toast('聞いています…「コーヒー我慢500円」のように話してください');
+    $('#mic').classList.add('on');$('#micl').textContent='聞いています…（押すと終了）';toast('聞いています…「コーヒー我慢500円」のように話してください');
     rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;got=t;$('#tm').textContent='「'+t+'」';
       if(e.results[e.results.length-1].isFinal)rec.stop()};
     rec.onerror=e=>{got='';toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'マイクの使用を許可してください':e.error==='network'?'音声入力には通信が必要です':e.error==='no-speech'?'聞き取れませんでした。もう一度どうぞ':'音声入力できませんでした')};
-    rec.onend=()=>{rec=null;$('#mic').classList.remove('on');if(!got)return;
+    rec.onend=()=>{rec=null;$('#mic').classList.remove('on');$('#micl').textContent='押して話す';if(!got)return;
       const v=parseVoice(got,sum.presets);$('#m').value=v.t;$('#a').value=v.a?v.a.toLocaleString('ja-JP'):'';setSign('fs',v.sign);
       for(const o of document.querySelectorAll('.pb.sel'))o.classList.remove('sel');
-      if(!v.a){toast('「'+got+'」金額が聞き取れませんでした');$('#a').focus();return}
+      if(!v.a){const ki2=(sum.packs||[]).findIndex(k=>got.replace(/\s/g,'').includes(k.n.replace(/(の日|版)$/,'')));if(ki2>=0){$('#m').value='';setSign('fs',1);openPack(ki2);return}
+        toast('「'+got+'」金額が聞き取れませんでした');$('#a').focus();return}
       $('#sv').classList.add('ask');toast((v.t?v.t+' ':'')+sgn(v.a*v.sign)+'　よければ「記録する」を押してください')};
-    try{rec.start()}catch(e){rec=null;$('#mic').classList.remove('on');toast('音声入力できませんでした')}};
+    try{rec.start()}catch(e){rec=null;$('#mic').classList.remove('on');$('#micl').textContent='押して話す';toast('音声入力できませんでした')}};
 }
 
 /* edit sheet */
@@ -340,7 +412,7 @@ $('#ea').addEventListener('input',e=>{const n=num(e.target.value);e.target.value
 $('#ef').addEventListener('submit',e=>{e.preventDefault();const old=editing;if(!old)return;const a=num($('#ea').value)*getSign('es');if(!a)return toast('金額を入れてください');
   const x={...old,a,m:$('#em').value.trim(),d:$('#ed').value||old.d};close();doOp({k:'edit',old,x});toast('保存しました')});
 $('#edel').onclick=()=>{const x=editing;if(!x)return;close();doOp({k:'del',x});toast('削除しました',()=>doOp({k:'add',x}))};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();closeP();$('#is').classList.remove('on')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();closeP();$('#is').classList.remove('on');closeK();closeKE()}});
 
 /* sticky balance, paging */
 const heroIO=new IntersectionObserver(es=>{for(const x of es)if(tab==='record')$('#bar').classList.toggle('on',!x.isIntersecting)});heroIO.observe($('#total'));
@@ -370,7 +442,7 @@ addEventListener('online',()=>{if(store)replay()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&store&&(failed||(ls.get(JK)||[]).length))replay()});
 
 /* backup */
-async function exportData(){const items=[];for(const m of allMonths())items.push(...await getMonth(m));return JSON.stringify({app:'tsumori-bin',v:1,exported:new Date().toISOString(),presets:sum.presets||[],items})}
+async function exportData(){const items=[];for(const m of allMonths())items.push(...await getMonth(m));return JSON.stringify({app:'tsumori-bin',v:1,exported:new Date().toISOString(),presets:sum.presets||[],packs:sum.packs||[],items})}
 $('#exc').onclick=()=>run(async()=>{const j=await exportData();try{await navigator.clipboard.writeText(j);toast('データをコピーしました（'+JSON.parse(j).items.length+'件）')}catch(e){$('#it').value=j;$('#is').classList.add('on');toast('自動でコピーできないので、表示された文字を長押しでコピーしてください')}});
 $('#exf').onclick=()=>run(async()=>{const j=await exportData();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download='tsumori-bin-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('ファイルに保存しました')});
 $('#imp').onclick=()=>{$('#it').value='';$('#is').classList.add('on')};
@@ -379,18 +451,19 @@ $('#ifile').onchange=async e=>{const f=e.target.files[0];if(f)$('#it').value=awa
 function hash(t){let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)}
 function parseImport(t){t=t.trim();if(!t)return null;
   if(t[0]==='{'){const o=JSON.parse(t);const items=(o.items||[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&typeof x.a==='number'&&x.a).map(x=>({id:String(x.id||uid()),a:x.a,m:String(x.m||'').slice(0,60),d:x.d,t:x.t||0}));
-    const presets=(o.presets||[]).filter(p=>p&&p.n&&typeof p.a==='number').map(p=>({id:uid(),n:String(p.n).slice(0,30),a:p.a,ic:String(p.ic||'pig')}));return{items,presets}}
-  const items=[];t.split(/\r?\n/).forEach((line,i)=>{const m=line.match(/^(\d{4}-\d\d-\d\d),(-?\d+),"?(.*?)"?$/);if(m&&+m[2])items.push({id:'c'+hash(line+'#'+i),a:+m[2],m:m[3].replace(/""/g,'"'),d:m[1],t:0})});return{items,presets:[]}}
+    const presets=(o.presets||[]).filter(p=>p&&p.n&&typeof p.a==='number').map(p=>({id:uid(),n:String(p.n).slice(0,30),a:p.a,ic:String(p.ic||'pig')}));
+    const packs=(o.packs||[]).filter(k=>k&&k.n&&Array.isArray(k.items)).map(k=>({id:uid(),n:String(k.n).slice(0,30),ic:String(k.ic||'pig'),items:k.items.filter(x=>x&&x.n&&typeof x.a==='number'&&x.a>0).map(x=>({n:String(x.n).slice(0,30),a:Math.round(x.a)}))}));return{items,presets,packs}}
+  const items=[];t.split(/\r?\n/).forEach((line,i)=>{const m=line.match(/^(\d{4}-\d\d-\d\d),(-?\d+),"?(.*?)"?$/);if(m&&+m[2])items.push({id:'c'+hash(line+'#'+i),a:+m[2],m:m[3].replace(/""/g,'"'),d:m[1],t:0})});return{items,presets:[],packs:[]}}
 $('#if').addEventListener('submit',e=>{e.preventDefault();let d;try{d=parseImport($('#it').value)}catch(x){d=null}
-  if(!d||(!d.items.length&&!d.presets.length))return toast('読み取れるデータがありませんでした');
-  $('#is').classList.remove('on');doOp({k:'import',items:d.items,presets:d.presets});toast(d.items.length+'件の記録'+(d.presets.length?'と'+d.presets.length+'個のボタン':'')+'を取り込みました')});
+  if(!d||(!d.items.length&&!d.presets.length&&!(d.packs||[]).length))return toast('読み取れるデータがありませんでした');
+  $('#is').classList.remove('on');doOp({k:'import',items:d.items,presets:d.presets,packs:d.packs});toast(d.items.length+'件の記録'+(d.presets.length?'と'+d.presets.length+'個のボタン':'')+((d.packs||[]).length?'と'+d.packs.length+'個のパック':'')+'を取り込みました')});
 
 /* install button (Chrome offers it only when the page is installable) */
 let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
 $('#inst').onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$('#inst').hidden=true};
 addEventListener('appinstalled',()=>{$('#inst').hidden=true;toast('ホーム画面に追加しました')});
 /* start */
-{const c=ls.get('tsumori:c:summary');if(c&&c.months){sum=c;paintHero()}paintGrid()}
+{const c=ls.get('tsumori:c:summary');if(c&&c.months){sum=c;paintHero()}paintGrid();paintPacks()}
 async function start(){let db=null,id=null;
   const slow=setTimeout(()=>{$('#mode').textContent='接続を待っています…'},10000);
   try{if(window.claude&&window.claude.use){db=await window.claude.use('db');const u=await window.claude.use('user');id=u?await u.id():null}}catch(e){db=null}
@@ -399,7 +472,7 @@ async function start(){let db=null,id=null;
   else{store=local;JK='tsumori:ops:local';modeTxt='このスマホに保存';void window.claude?'サインインしていないため、記録はこのブラウザの中だけに保存されます。':'記録はこのスマホの中に保存されます。機種変更の前には、カレンダーの画面の「バックアップと引っ越し」から書き出しておいてください。';$('#exf').hidden=!!window.claude;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
   status();
   try{if(store.flush)await store.flush();const s=await store.get('summary');sum=s&&s.months?s:{v:1,months:{},presets:[]};if(!sum.presets)sum.presets=[]}catch(e){err(e)}
-  paintHero();paintGrid();cache.clear();ready();replay();if(location.hash==='#calendar')show('calendar')}
+  paintHero();paintGrid();if(!Array.isArray(sum.packs)&&!(ls.get(JK)||[]).some(o=>o.k==='packs')){sum.packs=PACKS.map(([n,ic,it])=>({id:uid(),n,ic,items:it.map(([n,a])=>({n,a}))}));savePacks()}paintPacks();cache.clear();ready();replay();if(location.hash==='#calendar')show('calendar')}
 start();
 }
 </script>

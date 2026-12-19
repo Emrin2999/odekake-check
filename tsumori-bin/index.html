@@ -60,8 +60,9 @@ li b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .btns button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:800}
 .btns .del{color:var(--coral);border-color:var(--coral)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);opacity:0;background:#15221d;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;transition:.25s;z-index:10;max-width:92vw}
-.toast.on{transform:translate(-50%,0);opacity:1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);opacity:0;background:#15221d;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;transition:.25s;z-index:10;max-width:92vw;visibility:hidden;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto}
+body:has(.sheet.on) .toast{bottom:auto;top:16px;transform:translate(-50%,-40px)}body:has(.sheet.on) .toast.on{transform:translate(-50%,0)}
 .toast button{background:transparent;border:0;color:var(--gold);font-weight:800;min-height:40px;padding:0 10px;cursor:pointer}
 .bar{position:fixed;top:0;left:0;right:0;z-index:8;background:var(--g);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px max(5vw,16px);box-shadow:0 4px 14px rgb(0 0 0/.18);transform:translateY(-110%);transition:transform .2s}
 .bar.on{transform:none}

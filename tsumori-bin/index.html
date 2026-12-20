@@ -149,7 +149,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background
   <form class="card" id="f" autocomplete="off">
     <div class="padhead"><strong>記録する</strong><span class="mode" id="imode" role="radiogroup" aria-label="入力のしかた" hidden><button type="button" data-v="tap" aria-pressed="true">手入力</button><button type="button" data-v="voice" aria-pressed="false">音声</button></span><label class="dt" for="d">日付 <input id="d" type="date" required></label></div>
     <button type="button" class="mic" id="mic" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="micl">押して話す</span></button>
-    <div class="seg" role="radiogroup"><label><input type="radio" name="fs" value="1" checked><span>＋ 貯金</span></label><label><input type="radio" name="fs" value="-1"><span>− 引き出し</span></label></div>
+    <div class="seg" role="radiogroup"><label><input type="radio" name="fs" value="1"><span>＋ 貯金</span></label><label><input type="radio" name="fs" value="-1" checked><span>− 引き出し</span></label></div>
     <div class="row">
       <div><label for="m">タイトル</label><input id="m" maxlength="60" placeholder="例：コンビニのコーヒー"></div>
       <div><label for="a">金額（円）</label><input class="amt" id="a" inputmode="numeric" pattern="[0-9,]*" placeholder="0" required></div>
@@ -311,7 +311,7 @@ let pi=null;
 $('#pic').innerHTML=Object.keys(ICONS).map(k=>`<button type="button" class="icb" data-k="${k}" aria-label="${k}">${icon(k)}</button>`).join('');
 function pickIcon(k){$('#pic').dataset.v=k;for(const b of document.querySelectorAll('.icb'))b.setAttribute('aria-pressed',b.dataset.k===k)}
 $('#pic').addEventListener('click',e=>{const b=e.target.closest('.icb');if(b)pickIcon(b.dataset.k)});
-function openPreset(i){pi=i;const p=i==null?{n:$('#m').value.trim(),a:num($('#a').value)*getSign('fs')}:sum.presets[i];$('#pt').textContent=i==null?'ボタンを追加':'ボタンを編集';pickIcon(p.ic||'pig');$('#pn').value=p.n;$('#pa').value=p.a?Math.abs(p.a).toLocaleString('ja-JP'):'';setSign('pss',p.a);$('#pbtns').hidden=i==null;$('#pup').disabled=!i;$('#ps').classList.add('on');$('#pn').focus()}
+function openPreset(i){pi=i;const p=i==null?{n:$('#m').value.trim(),a:num($('#a').value)*getSign('fs')}:sum.presets[i];$('#pt').textContent=i==null?'ボタンを追加':'ボタンを編集';pickIcon(p.ic||'pig');$('#pn').value=p.n;$('#pa').value=p.a?Math.abs(p.a).toLocaleString('ja-JP'):'';setSign('pss',i==null?getSign('fs'):p.a);$('#pbtns').hidden=i==null;$('#pup').disabled=!i;$('#ps').classList.add('on');$('#pn').focus()}
 const closeP=()=>{$('#ps').classList.remove('on');pi=null};
 $('#addp').onclick=()=>openPreset(null);
 $('#editp').onclick=()=>{const on=$('#grid').classList.toggle('editing');$('#editp').textContent=on?'編集を終える':'ボタンを編集';$('#editp').setAttribute('aria-pressed',on)};
@@ -376,7 +376,7 @@ $('#d').value=today();
 $('#a').addEventListener('input',e=>{const n=num(e.target.value);e.target.value=n?n.toLocaleString('ja-JP'):''});
 $('#f').addEventListener('submit',e=>{e.preventDefault();if(!store)return toast('まだ準備中です');const a=num($('#a').value)*getSign('fs');if(!a){toast('金額を入れてください');$('#a').focus();return}
   const x={id:uid(),a,m:$('#m').value.trim(),d:$('#d').value||today(),t:Date.now()};doOp({k:'add',x});
-  toast((x.m?x.m+' ':'')+sgn(a)+(a<0?' 引き出しました':' 貯金しました'),()=>doOp({k:'del',x}));$('#a').value='';$('#m').value='';setSign('fs',1);clearAsk();for(const o of document.querySelectorAll('.pb.sel'))o.classList.remove('sel')});
+  toast((x.m?x.m+' ':'')+sgn(a)+(a<0?' 引き出しました':' 貯金しました'),()=>doOp({k:'del',x}));$('#a').value='';$('#m').value='';setSign('fs',-1);clearAsk();for(const o of document.querySelectorAll('.pb.sel'))o.classList.remove('sel')});
 
 /* voice input: 「コーヒー我慢500円」→＋、「本1200円使った」→−. Fills the boxes; 記録する saves as usual. */
 const jaNum=s=>{const K='〇一二三四五六七八九',U={十:10,百:100,千:1000},B={万:1e4,億:1e8};let tot=0,sec=0,cur=null;
@@ -387,7 +387,7 @@ const MINUS=/使った|使って|使い|つかった|買った|買って|かっ�
 function parseVoice(raw,presets){let s=String(raw).replace(/[０-９．，]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s+/g,'');
   let a=0,m=s.match(/[0-9.,〇零一二三四五六七八九十百千万億]+(?=円|えん)/)||s.match(/\d[\d,.]*(?:[万千百]\d*)*/);
   if(m){a=jaNum(m[0].replace(/,/g,''));s=s.slice(0,m.index)+s.slice(m.index+m[0].length).replace(/^(円|えん)/,'')}
-  const sign=PLUS.test(s)?1:MINUS.test(s)?-1:1;
+  const sign=PLUS.test(s)?1:MINUS.test(s)?-1:-1;
   let t=s.replace(/(を|で)?(使った|使って|使いました|使いました|つかった|買った|買って|買いました|払った|払って|払いました|支払った|はらった|かかった|出金|入金|引き出し|ひきだし|した|です|でした)$/,'');
   for(let i=0;i<4;i++)t=t.replace(/^(を|で|に|は|が|の|と)+|(を|で|に|は|が|の|と|、|。)+$/g,'').replace(/(使った|使って|買った|買って|払った|払って|かかった|出金|入金)$/,'');
   t=t.replace(/[。、！？!?]/g,'').slice(0,60);
@@ -407,7 +407,7 @@ if(SR){$('#imode').hidden=false;$('#imode').addEventListener('click',e=>{const b
     rec.onend=()=>{rec=null;$('#mic').classList.remove('on');$('#micl').textContent='押して話す';if(!got)return;
       const v=parseVoice(got,sum.presets);$('#m').value=v.t;$('#a').value=v.a?v.a.toLocaleString('ja-JP'):'';setSign('fs',v.sign);
       for(const o of document.querySelectorAll('.pb.sel'))o.classList.remove('sel');
-      if(!v.a){const ki2=(sum.packs||[]).findIndex(k=>got.replace(/\s/g,'').includes(k.n.replace(/(の日|版)$/,'')));if(ki2>=0){$('#m').value='';setSign('fs',1);openPack(ki2);return}
+      if(!v.a){const ki2=(sum.packs||[]).findIndex(k=>got.replace(/\s/g,'').includes(k.n.replace(/(の日|版)$/,'')));if(ki2>=0){$('#m').value='';setSign('fs',-1);openPack(ki2);return}
         toast('「'+got+'」金額が聞き取れませんでした');$('#a').focus();return}
       $('#sv').classList.add('ask');toast((v.t?v.t+' ':'')+sgn(v.a*v.sign)+'　よければ「記録する」を押してください')};
     try{rec.start()}catch(e){rec=null;$('#mic').classList.remove('on');$('#micl').textContent='押して話す';toast('音声入力できませんでした')}};

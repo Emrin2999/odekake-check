@@ -112,7 +112,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background
 .manual{margin-top:12px}.manual summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:44px;display:flex;align-items:center;padding:0 4px}
 .manual .card{margin-top:0}
 .mode{display:inline-flex;border:1.5px solid var(--line);border-radius:99px;padding:2px;gap:2px}.mode button{min-height:34px;padding:0 12px;border:0;border-radius:99px;background:transparent;color:var(--mut);font-weight:800;font-size:13px;cursor:pointer}.mode button[aria-pressed=true]{background:var(--g2);color:#fff}
-.mic{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;min-height:56px;margin-top:10px;padding:0 14px;border-radius:14px;font-size:16px;border:1.5px solid var(--g2);background:transparent;color:var(--g2);font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation}.mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mic{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;min-height:72px;margin-top:10px;padding:0 14px;border-radius:14px;font-size:16px;border:1.5px solid var(--g2);background:transparent;color:var(--g2);font-weight:800;font-size:17px;cursor:pointer;touch-action:manipulation}.mic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :root[data-theme=dark] .mic{color:#7fd1ae;border-color:#7fd1ae}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mic{color:#7fd1ae;border-color:#7fd1ae}}
 .mic.on{background:var(--coral)!important;border-color:var(--coral)!important;color:#fff!important;animation:mic 1.2s infinite}@keyframes mic{50%{box-shadow:0 0 0 8px rgb(232 102 79/.25)}}
 .save.ask{box-shadow:0 0 0 3px var(--gold)}.mic[hidden],.mode[hidden]{display:none}
@@ -397,20 +397,25 @@ function parseVoice(raw,presets){let s=String(raw).replace(/[０-９．，]/g,c=
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 const clearAsk=()=>$('#sv').classList.remove('ask');
 const setMode=v=>{if(!SR)v='tap';$('#mic').hidden=v!=='voice';for(const b of $('#imode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===v);try{localStorage.setItem('tsumori:inputmode',v)}catch(e){}if(v!=='voice'&&rec)rec.abort()};
-if(SR){$('#imode').hidden=false;$('#imode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)});let im='tap';try{im=localStorage.getItem('tsumori:inputmode')||'tap'}catch(e){}setMode(im);
-  $('#mic').onclick=()=>{if(rec){rec.stop();return}
+/* opening the app always starts in 音声 mode and tries to turn the mic on right away (案A). Saving still needs 記録する. */
+if(SR){$('#imode').hidden=false;$('#imode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)});setMode('voice');
+  $('#mic').onclick=()=>listen(false);
+  const busy=()=>tab!=='record'||document.hidden||document.querySelector('.sheet.on')||$('#mic').hidden;
+  window.autoListen=()=>{if(rec||busy())return;listen(true)};
+  let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();if(rec)rec.abort()}else if(hid&&Date.now()-hid>30000){setMode('voice');autoListen()}});
+  function listen(auto){if(rec){rec.stop();return}
     rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.maxAlternatives=1;let got='';
-    $('#mic').classList.add('on');$('#micl').textContent='聞いています…（押すと終了）';toast('聞いています…「コーヒー我慢500円」のように話してください');
+    $('#mic').classList.add('on');$('#micl').textContent='聞いています…（押すと終了）';toast('聞いています…「コーヒー300円」のように話してください');
     rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;got=t;$('#tm').textContent='「'+t+'」';
       if(e.results[e.results.length-1].isFinal)rec.stop()};
-    rec.onerror=e=>{got='';toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'マイクの使用を許可してください':e.error==='network'?'音声入力には通信が必要です':e.error==='no-speech'?'聞き取れませんでした。もう一度どうぞ':'音声入力できませんでした')};
+    rec.onerror=e=>{got='';if(auto&&e.error!=='network'){toast(e.error==='no-speech'?'マイクを押すと、もう一度話せます':'マイクを押して話してください');return}toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'マイクの使用を許可してください':e.error==='network'?'音声入力には通信が必要です':e.error==='no-speech'?'聞き取れませんでした。もう一度どうぞ':'音声入力できませんでした')};
     rec.onend=()=>{rec=null;$('#mic').classList.remove('on');$('#micl').textContent='押して話す';if(!got)return;
       const v=parseVoice(got,sum.presets);$('#m').value=v.t;$('#a').value=v.a?v.a.toLocaleString('ja-JP'):'';setSign('fs',v.sign);
       for(const o of document.querySelectorAll('.pb.sel'))o.classList.remove('sel');
       if(!v.a){const ki2=(sum.packs||[]).findIndex(k=>got.replace(/\s/g,'').includes(k.n.replace(/(の日|版)$/,'')));if(ki2>=0){$('#m').value='';setSign('fs',-1);openPack(ki2);return}
         toast('「'+got+'」金額が聞き取れませんでした');$('#a').focus();return}
       $('#sv').classList.add('ask');toast((v.t?v.t+' ':'')+sgn(v.a*v.sign)+'　よければ「記録する」を押してください')};
-    try{rec.start()}catch(e){rec=null;$('#mic').classList.remove('on');$('#micl').textContent='押して話す';toast('音声入力できませんでした')}};
+    try{rec.start()}catch(e){rec=null;$('#mic').classList.remove('on');$('#micl').textContent='押して話す';toast(auto?'マイクを押して話してください':'音声入力できませんでした')}}
 }
 
 /* edit sheet */
@@ -484,7 +489,7 @@ async function start(){let db=null,id=null;
   else{store=local;JK='tsumori:ops:local';modeTxt='このスマホに保存';void window.claude?'サインインしていないため、記録はこのブラウザの中だけに保存されます。':'記録はこのスマホの中に保存されます。機種変更の前には、カレンダーの画面の「バックアップと引っ越し」から書き出しておいてください。';$('#exf').hidden=!!window.claude;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
   status();
   try{if(store.flush)await store.flush();const s=await store.get('summary');sum=s&&s.months?s:{v:1,months:{},presets:[]};if(!sum.presets)sum.presets=[]}catch(e){err(e)}
-  paintHero();paintGrid();if(!Array.isArray(sum.packs)&&!(ls.get(JK)||[]).some(o=>o.k==='packs'||o.k==='pp'))seedPacks();else if(linkPacks())savePP();paintPacks();cache.clear();ready();replay();if(location.hash==='#calendar')show('calendar')}
+  paintHero();paintGrid();if(!Array.isArray(sum.packs)&&!(ls.get(JK)||[]).some(o=>o.k==='packs'||o.k==='pp'))seedPacks();else if(linkPacks())savePP();paintPacks();cache.clear();ready();replay();if(location.hash==='#calendar')show('calendar');else if(window.autoListen)setTimeout(autoListen,300)}
 start();
 }
 </script>
